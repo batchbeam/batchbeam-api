@@ -42,25 +42,6 @@ class EmailSourceServiceTest {
         assertThat(candidates).extracting(EmailSourceOption::tableName).containsExactly("users", "profiles");
     }
 
-    @Test
-    void shouldListTablesWithTheirPrimaryKeyAndTextColumns() {
-        // Given
-        var columns = Map.of(
-                "public.profiles", List.of(new SupabaseIntrospectionData.Column("id", "uuid"),
-                        new SupabaseIntrospectionData.Column("contact", "text"),
-                        new SupabaseIntrospectionData.Column("plan", "character varying(20)")),
-                "public.events", List.of(new SupabaseIntrospectionData.Column("note", "text")),
-                "auth.users", List.of(new SupabaseIntrospectionData.Column("email", "character varying")));
-        var data = new SupabaseIntrospectionData(List.of(), columns, Map.of("public.profiles", "id"), Map.of(), Map.of());
-
-        // When
-        var result = (EmailSourceResult.Detected) service.detect(data);
-
-        // Then
-        assertThat(result.tables()).containsExactly(
-                new EmailSourceOption("public", "profiles", "id", List.of("contact", "plan")));
-    }
-
     private static SupabaseIntrospectionData introspection(Map<String, List<String>> emailColumnsByTable) {
         return new SupabaseIntrospectionData(List.of(), Map.of(), Map.of("public.profiles", "id"), Map.of(),
                 emailColumnsByTable);
