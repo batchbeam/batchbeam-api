@@ -24,16 +24,16 @@ public class OnboardingEmailSourceService {
     public EmailSourceResult detect(String sessionToken) {
         OnboardingSession session = onboardingSessionStore.get(sessionToken).requireEmailTableSource();
         SupabaseIntrospectionData data = session.getIntrospectionData();
-        if (data == null) return new EmailSourceResult.NotDetected(List.of());
+        if (data == null) return new EmailSourceResult.NotDetected();
 
         EmailSourceResult result = emailSourceService.detect(data);
         OnboardingSession updated = switch (result) {
-            case EmailSourceResult.Detected(var option, var emailColumn, var _) ->
+            case EmailSourceResult.Detected(var option, var emailColumn) ->
                     session.withEmailTableDetails(emailTableDetails(
                             option.tableSchema(), option.tableName(),
                             option.primaryKeyColumn(), emailColumn))
                             .withEmailSourceCandidates(null);
-            case EmailSourceResult.MultipleCandidates(List<EmailSourceOption> candidates, var _) ->
+            case EmailSourceResult.MultipleCandidates(List<EmailSourceOption> candidates) ->
                     session.withEmailTableDetails(null).withEmailSourceCandidates(candidates);
             case EmailSourceResult.NotDetected _ ->
                     session.withEmailTableDetails(null).withEmailSourceCandidates(null);
