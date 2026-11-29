@@ -64,8 +64,8 @@ Only the API runs migrations — worker and webhooks have Flyway disabled.
 
 ## Architecture
 
-See [ARCHITECTURE.md](https://github.com/broadcastmail/.github/blob/main/ARCHITECTURE.md) for how this service fits into the full system.
+See [ARCHITECTURE.md](https://github.com/batchbeam/.github/blob/main/ARCHITECTURE.md) for how this service fits into the full system.
 
 ## Database schema
 
-See [DATABASE.md](https://github.com/broadcastmail/.github/blob/main/DATABASE.md) for full schema documentation.
+See [DATABASE.md](https://github.com/batchbeam/.github/blob/main/DATABASE.md) for full schema documentation.

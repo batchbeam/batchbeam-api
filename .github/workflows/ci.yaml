@@ -30,7 +30,7 @@ jobs:
   deploy-dev:
     needs: build
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/dev' && github.event_name == 'push' && github.repository_owner == 'broadcastmail'
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push' && github.repository_owner == 'batchbeam'
     steps:
       - uses: actions/checkout@v4
 
@@ -77,7 +77,7 @@ jobs:
   deploy-prod:
     needs: build
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v') && github.repository_owner == 'broadcastmail'
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository_owner == 'batchbeam'
     steps:
       - uses: actions/checkout@v4
 
@@ -125,7 +125,7 @@ jobs:
     needs: deploy-dev
     runs-on: ubuntu-latest
     steps:
-      - run: gh workflow run smoke.yml -R broadcastmail/broadcastmail-e2e
+      - run: gh workflow run smoke.yml -R batchbeam/batchbeam-e2e
         env:
           GH_TOKEN: ${{ secrets.E2E_DISPATCH_TOKEN }}
 
@@ -133,6 +133,6 @@ jobs:
     needs: deploy-prod
     runs-on: ubuntu-latest
     steps:
-      - run: gh workflow run smoke.yml -R broadcastmail/broadcastmail-e2e
+      - run: gh workflow run smoke.yml -R batchbeam/batchbeam-e2e
         env:
           GH_TOKEN: ${{ secrets.E2E_DISPATCH_TOKEN }}
