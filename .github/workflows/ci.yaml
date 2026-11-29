@@ -30,57 +30,101 @@ jobs:
   deploy-dev:
     needs: build
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/dev' && github.event_name == 'push' && github.repository_owner == 'broadcastmail'
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push' && github.repository_owner == 'batchbeam'
     steps:
       - uses: actions/checkout@v4
 
       - name: Enable maintenance mode
         run: |
-          curl -X PATCH "https://api.vercel.com/v1/global-config/${{ secrets.EDGE_CONFIG_ID }}/items" \
+          curl -fsS -X PATCH "https://api.vercel.com/v1/edge-config/${{ secrets.EDGE_CONFIG_ID }}/items?teamId=${{ secrets.VERCEL_ORG_ID }}" \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"items": [{"operation": "update", "key": "isInMaintenanceMode", "value": true}]}'
 
+      - name: Write Sentry release
+        run: echo "sentry.release=${GITHUB_SHA}" > src/main/resources/sentry-release.properties
+
       - name: Deploy to Railway
         run: |
           npm install -g @railway/cli
-          railway redeploy --service api --yes
+          railway up --service api --ci
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
-      - name: Disable maintenance mode
-        if: always()
+      - name: Wait for deployment
         run: |
-          curl -X PATCH "https://api.vercel.com/v1/global-config/${{ secrets.EDGE_CONFIG_ID }}/items" \
-            -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
-            -H "Content-Type: application/json" \
-            -d '{"items": [{"operation": "update", "key": "isInMaintenanceMode", "value": false}]}'
+          for i in $(seq 30); do
+            s=$(railway deployment list --service api --json | jq -r '.[0].status')
+            echo "$s"
+            case $s in
+              SUCCESS) exit 0 ;;
+              FAILED|CRASHED|REMOVED|SKIPPED) exit 1 ;;
+            esac
+            sleep 10
+          done
+          exit 1
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
   deploy-prod:
     needs: build
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v') && github.repository_owner == 'broadcastmail'
+    if: startsWith(github.ref, 'refs/tags/v') && github.repository_owner == 'batchbeam'
     steps:
       - uses: actions/checkout@v4
 
       - name: Enable maintenance mode
         run: |
-          curl -X PATCH "https://api.vercel.com/v1/global-config/${{ secrets.EDGE_CONFIG_ID }}/items" \
+          curl -fsS -X PATCH "https://api.vercel.com/v1/edge-config/${{ secrets.EDGE_CONFIG_ID }}/items?teamId=${{ secrets.VERCEL_ORG_ID }}" \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
             -H "Content-Type: application/json" \
-            -d '{"items": [{"operation": "update", "key": "isInMaintenanceMode", "value": false}]}'
+            -d '{"items": [{"operation": "update", "key": "isInMaintenanceMode", "value": true}]}'
+
+      - name: Write Sentry release
+        run: echo "sentry.release=${GITHUB_SHA}" > src/main/resources/sentry-release.properties
 
       - name: Deploy to Railway
         run: |
           npm install -g @railway/cli
-          railway redeploy --service api --yes
+          railway up --service api --ci
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+      - name: Wait for deployment
+        run: |
+          for i in $(seq 30); do
+            s=$(railway deployment list --service api --json | jq -r '.[0].status')
+            echo "$s"
+            case $s in
+              SUCCESS) exit 0 ;;
+              FAILED|CRASHED|REMOVED|SKIPPED) exit 1 ;;
+            esac
+            sleep 10
+          done
+          exit 1
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
       - name: Disable maintenance mode
         if: always()
         run: |
-          curl -X PATCH "https://api.vercel.com/v1/global-config/${{ secrets.EDGE_CONFIG_ID }}/items" \
+          curl -fsS -X PATCH "https://api.vercel.com/v1/edge-config/${{ secrets.EDGE_CONFIG_ID }}/items?teamId=${{ secrets.VERCEL_ORG_ID }}" \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"items": [{"operation": "update", "key": "isInMaintenanceMode", "value": false}]}'
+
+  smoke-dev:
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run smoke.yml -R batchbeam/batchbeam-e2e
+        env:
+          GH_TOKEN: ${{ secrets.E2E_DISPATCH_TOKEN }}
+
+  smoke-prod:
+    needs: deploy-prod
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run smoke.yml -R batchbeam/batchbeam-e2e
+        env:
+          GH_TOKEN: ${{ secrets.E2E_DISPATCH_TOKEN }}

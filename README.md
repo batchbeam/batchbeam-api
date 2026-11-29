@@ -25,7 +25,7 @@ See [DEVELOPERS.md](DEVELOPERS.md) for local setup and environment variables.
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/broadcastmail/.github/blob/main/CONTRIBUTING.md).
+See [CONTRIBUTING.md](https://github.com/batchbeam/.github/blob/main/CONTRIBUTING.md).
 
 ## License
 

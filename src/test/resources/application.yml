@@ -1,7 +1,11 @@
 spring:
   datasource:
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: validate
   flyway:
@@ -26,6 +30,8 @@ app:
     oauth-callback-path: /api/v1/oauth/supabase/callback
     unsubscribe-redirect-url: http://localhost:3000
   unsubscribe-secret: 12345678901234567890123456789012
+  resend:
+    webhook-base-url: http://localhost:8081
 
 supabase:
   oauth:

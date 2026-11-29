@@ -31,6 +31,10 @@ STRIPE_PRO_PRICE_ID=
 
 # Frontend
 APP_FRONTEND_URL=http://localhost:3000
+UNSUBSCRIBE_REDIRECT_URL=http://localhost:3000   # GET /unsubscribe redirects to its /unsubscribe confirm page
+
+# at least 32 bytes, same value as the worker
+UNSUBSCRIBE_SECRET=
 ```
 
 ## Running locally
@@ -60,8 +64,8 @@ Only the API runs migrations — worker and webhooks have Flyway disabled.
 
 ## Architecture
 
-See [ARCHITECTURE.md](https://github.com/broadcastmail/.github/blob/main/ARCHITECTURE.md) for how this service fits into the full system.
+See [ARCHITECTURE.md](https://github.com/batchbeam/.github/blob/main/ARCHITECTURE.md) for how this service fits into the full system.
 
 ## Database schema
 
-See [DATABASE.md](https://github.com/broadcastmail/.github/blob/main/DATABASE.md) for full schema documentation.
+See [DATABASE.md](https://github.com/batchbeam/.github/blob/main/DATABASE.md) for full schema documentation.
