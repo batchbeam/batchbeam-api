@@ -91,7 +91,7 @@ class RecipientPreviewServiceTest {
 
     private void givenAccount() {
         Account account = mock(Account.class);
-        when(account.getPlan()).thenReturn(Plan.FREE);
+        when(account.effectivePlan()).thenReturn(Plan.FREE);
         when(accountRepository.findById(any())).thenReturn(Optional.of(account));
     }
 

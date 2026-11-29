@@ -51,7 +51,7 @@ public class MeController {
                 .orElse(null);
 
         List<PlanFeature> features = Arrays.stream(PlanFeature.values())
-                .filter(f -> account.getPlan().strategy().has(f))
+                .filter(f -> account.effectivePlan().strategy().has(f))
                 .toList();
 
         return ResponseEntity.ok(new MeResponse(

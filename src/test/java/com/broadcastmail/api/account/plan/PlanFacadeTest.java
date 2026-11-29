@@ -1,11 +1,13 @@
 package com.broadcastmail.api.account.plan;
 
-import com.broadcastmail.api.billing.BillingService;
+import com.broadcastmail.api.campaign.filter.dto.FilterRequest;
 import com.broadcastmail.api.common.exceptions.PlanFeatureException;
 import com.broadcastmail.common.account.Account;
 import com.broadcastmail.common.account.plan.Plan;
 import com.broadcastmail.common.account.plan.PlanFeature;
 import com.broadcastmail.common.account.plan.PlanLimitExceededException;
+import com.broadcastmail.common.campaign.filter.FilterOperator;
+import com.broadcastmail.common.campaign.filter.FilterSource;
 import com.broadcastmail.common.usage.RecipientUsageRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -24,8 +27,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class PlanFacadeTest {
 
-    @Mock
-    private BillingService billingService;
     @Mock
     private RecipientUsageRepository recipientUsageRepository;
 
@@ -59,7 +60,6 @@ class PlanFacadeTest {
     @Test
     void shouldNotThrowWhenFeatureAvailableOnProPlan() {
         Account account = proAccount();
-        when(billingService.isSubscriptionActive(account)).thenReturn(true);
 
         assertThatNoException().isThrownBy(() ->
                 planFacade.enforceFeature(account, PlanFeature.SCHEDULING));
@@ -68,9 +68,22 @@ class PlanFacadeTest {
     @Test
     void shouldThrowWhenProPlanButSubscriptionInactive() {
         Account account = proAccount();
-        when(billingService.isSubscriptionActive(account)).thenReturn(false);
+        account.setStripeSubscriptionStatus("canceled");
 
         assertThatThrownBy(() -> planFacade.enforceFeature(account, PlanFeature.SCHEDULING))
+                .isInstanceOf(PlanFeatureException.class);
+    }
+
+    @Test
+    void shouldThrowOnFilterGroupsWhenStarterSubscriptionLapsed() {
+        // Given
+        Account account = proAccount();
+        account.setStripeSubscriptionStatus("canceled");
+        List<FilterRequest> filters = List.of(
+                new FilterRequest("plan", FilterOperator.EQ, "free", FilterSource.PROFILE_TABLE, null, 0, "AND", null));
+
+        // When / Then
+        assertThatThrownBy(() -> planFacade.enforceFilterShape(account, filters))
                 .isInstanceOf(PlanFeatureException.class);
     }
 

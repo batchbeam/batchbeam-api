@@ -1,6 +1,5 @@
 package com.broadcastmail.api.account.plan;
 
-import com.broadcastmail.api.billing.BillingService;
 import com.broadcastmail.api.campaign.filter.dto.FilterRequest;
 import com.broadcastmail.api.common.exceptions.PlanFeatureException;
 import com.broadcastmail.common.account.Account;
@@ -21,22 +20,18 @@ import java.util.UUID;
 @Component
 @RequiredArgsConstructor
 public class PlanFacade {
-    private final BillingService billingService;
     private final RecipientUsageRepository recipientUsageRepository;
     private final CampaignRecipientRepository campaignRecipientRepository;
 
     public void enforceFeature(Account account, PlanFeature feature) {
-        if (!isActiveSubscription(account)) {
-            throw new PlanFeatureException(feature);
-        }
-        if (!account.getPlan().strategy().has(feature)) {
+        if (!account.effectivePlan().strategy().has(feature)) {
             throw new PlanFeatureException(feature);
         }
     }
 
     public void enforceRecipientLimit(Account account, int newRecipients) {
         long currentRecipients = recipientUsageRepository.countSince(account.getId(), periodStart());
-        account.getPlan().strategy().checkRecipientLimit(currentRecipients, newRecipients);
+        account.effectivePlan().strategy().checkRecipientLimit(currentRecipients, newRecipients);
     }
 
     /** A retry re-sends to the campaign's failed recipients: only those not emailed this period count, like any re-send. */
@@ -51,7 +46,7 @@ public class PlanFacade {
     }
 
     public void enforceFilterShape(Account account, List<FilterRequest> filterRequests) {
-        var strategy = account.getPlan().strategy();
+        var strategy = account.effectivePlan().strategy();
 
         if (filterRequests.size() > strategy.filterConditionLimit()) {
             throw new PlanLimitExceededException();
@@ -62,9 +57,5 @@ public class PlanFacade {
         if (hasGroups && !strategy.has(PlanFeature.FILTER_GROUPS)) {
             throw new PlanFeatureException(PlanFeature.FILTER_GROUPS);
         }
-    }
-
-    private boolean isActiveSubscription(Account account) {
-        return billingService.isSubscriptionActive(account);
     }
 }
