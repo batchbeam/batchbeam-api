@@ -8,7 +8,6 @@ import com.broadcastmail.api.campaign.history.projection.RecipientHistoryRespons
 import com.broadcastmail.api.campaign.history.RecipientHistoryService;
 import com.broadcastmail.api.campaign.sse.CampaignSseRegistry;
 import com.broadcastmail.common.account.plan.PlanFeature;
-import com.broadcastmail.api.common.exceptions.CampaignNotFoundException;
 import com.broadcastmail.common.campaign.Campaign;
 import com.broadcastmail.common.campaign.CampaignRepository;
 import com.broadcastmail.common.campaign.CampaignStatus;
@@ -26,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import lombok.extern.slf4j.Slf4j;
@@ -149,22 +149,25 @@ public class CampaignController {
     }
 
     @GetMapping("/{id}/status/stream")
-    public SseEmitter streamStatus(@AuthenticationPrincipal UUID accountId, @PathVariable UUID id) {
-        Campaign campaign = campaignRepository.findByAccountIdAndId(accountId, id)
-                .orElseThrow(() -> new CampaignNotFoundException(id));
+    public ResponseEntity<SseEmitter> streamStatus(@AuthenticationPrincipal UUID accountId, @PathVariable UUID id) {
+        Optional<Campaign> found = campaignRepository.findByAccountIdAndId(accountId, id);
+        if (found.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        Campaign campaign = found.get();
         SseEmitter emitter = new SseEmitter(300_000L);
         try {
             emitter.send(SseEmitter.event().name("status").data(CampaignStatusEvent.from(campaign)));
         } catch (Exception e) {
             emitter.completeWithError(e);
-            return emitter;
+            return ResponseEntity.ok(emitter);
         }
         if (isTerminal(campaign.getStatus())) {
             emitter.complete();
-            return emitter;
+            return ResponseEntity.ok(emitter);
         }
         sseRegistry.registerCampaign(id, emitter);
-        return emitter;
+        return ResponseEntity.ok(emitter);
     }
 
     @GetMapping("/status/stream")

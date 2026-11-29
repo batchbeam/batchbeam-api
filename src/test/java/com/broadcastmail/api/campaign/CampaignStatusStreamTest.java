@@ -115,4 +115,23 @@ class CampaignStatusStreamTest extends IntegrationTest {
 
         assertThat(event).isNotNull().contains("SENDING");
     }
+
+    @Test
+    @Timeout(10)
+    void shouldReturnNotFoundForUnknownCampaign() {
+        // Given
+        when(campaignRepository.findByAccountIdAndId(any(), eq(CAMPAIGN_ID)))
+                .thenReturn(Optional.empty());
+
+        // When
+        var response = webTestClient
+                .get()
+                .uri("/api/v1/campaigns/" + CAMPAIGN_ID + "/status/stream")
+                .header("Cookie", "bm_session=" + TEST_SESSION_TOKEN)
+                .accept(MediaType.TEXT_EVENT_STREAM)
+                .exchange();
+
+        // Then
+        response.expectStatus().isNotFound();
+    }
 }
