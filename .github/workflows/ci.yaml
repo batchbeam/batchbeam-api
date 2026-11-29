@@ -36,7 +36,7 @@ jobs:
 
       - name: Enable maintenance mode
         run: |
-          curl -fsS -X PATCH "https://api.vercel.com/v1/edge-config/${{ secrets.EDGE_CONFIG_ID }}/items" \
+          curl -fsS -X PATCH "https://api.vercel.com/v1/edge-config/${{ secrets.EDGE_CONFIG_ID }}/items?teamId=${{ secrets.VERCEL_ORG_ID }}" \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"items": [{"operation": "update", "key": "isInMaintenanceMode", "value": true}]}'
@@ -75,7 +75,7 @@ jobs:
 
       - name: Enable maintenance mode
         run: |
-          curl -fsS -X PATCH "https://api.vercel.com/v1/edge-config/${{ secrets.EDGE_CONFIG_ID }}/items" \
+          curl -fsS -X PATCH "https://api.vercel.com/v1/edge-config/${{ secrets.EDGE_CONFIG_ID }}/items?teamId=${{ secrets.VERCEL_ORG_ID }}" \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"items": [{"operation": "update", "key": "isInMaintenanceMode", "value": true}]}'
@@ -108,7 +108,7 @@ jobs:
       - name: Disable maintenance mode
         if: always()
         run: |
-          curl -fsS -X PATCH "https://api.vercel.com/v1/edge-config/${{ secrets.EDGE_CONFIG_ID }}/items" \
+          curl -fsS -X PATCH "https://api.vercel.com/v1/edge-config/${{ secrets.EDGE_CONFIG_ID }}/items?teamId=${{ secrets.VERCEL_ORG_ID }}" \
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"items": [{"operation": "update", "key": "isInMaintenanceMode", "value": false}]}'
