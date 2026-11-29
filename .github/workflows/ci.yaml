@@ -123,10 +123,16 @@ jobs:
 
   smoke-dev:
     needs: deploy-dev
-    uses: broadcastmail/broadcastmail-e2e/.github/workflows/smoke.yml@main
-    secrets: inherit
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run smoke.yml -R broadcastmail/broadcastmail-e2e
+        env:
+          GH_TOKEN: ${{ secrets.E2E_DISPATCH_TOKEN }}
 
   smoke-prod:
     needs: deploy-prod
-    uses: broadcastmail/broadcastmail-e2e/.github/workflows/smoke.yml@main
-    secrets: inherit
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run smoke.yml -R broadcastmail/broadcastmail-e2e
+        env:
+          GH_TOKEN: ${{ secrets.E2E_DISPATCH_TOKEN }}
