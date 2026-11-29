@@ -75,7 +75,7 @@ public class SecurityConfig {
                     .sessionManagement(session -> session
                             .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .authorizeHttpRequests(auth -> auth
-                            .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                            .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                             .anyRequest().authenticated())
                     .addFilterBefore(
                             sessionAuthFilter,
