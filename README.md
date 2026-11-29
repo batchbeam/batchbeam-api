@@ -29,4 +29,6 @@ See [CONTRIBUTING.md](https://github.com/batchbeam/.github/blob/main/CONTRIBUTIN
 
 ## License
 
-MIT
+Copyright (C) 2026 BatchBeam
+
+Licensed under the [GNU Affero General Public License v3.0](LICENSE).
