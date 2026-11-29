@@ -18,7 +18,6 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -88,11 +87,5 @@ public class BillingService {
                 ? OffsetDateTime.ofInstant(Instant.ofEpochSecond(sub.getCancelAt()), ZoneOffset.UTC)
                 : null;
         return new SubscriptionResponse(periodEnd, Boolean.TRUE.equals(sub.getCancelAtPeriodEnd()));
-    }
-
-    private static final Set<String> ACTIVE_STATUSES = Set.of("active", "trialing");
-
-    public boolean isSubscriptionActive(Account account) {
-        return ACTIVE_STATUSES.contains(account.getStripeSubscriptionStatus());
     }
 }

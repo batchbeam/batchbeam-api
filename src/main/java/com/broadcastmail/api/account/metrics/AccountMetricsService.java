@@ -43,11 +43,11 @@ public class AccountMetricsService {
                 .countSince(accountId, since);
 
         int filterConditionsLimit = accountRepository.findById(accountId)
-                .map(a -> a.getPlan().strategy().filterConditionLimit())
+                .map(a -> a.effectivePlan().strategy().filterConditionLimit())
                 .orElse(1);
 
         int recipientsLimit = accountRepository.findById(accountId)
-                .map(a -> a.getPlan().strategy().recipientLimit())
+                .map(a -> a.effectivePlan().strategy().recipientLimit())
                 .orElse(0);
 
         return new AccountMetricsResponse(

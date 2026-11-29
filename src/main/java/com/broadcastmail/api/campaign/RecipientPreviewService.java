@@ -116,7 +116,7 @@ public class RecipientPreviewService {
                 connectionRepository.save(connection);
             }
             int limit = accountRepository.findById(accountId)
-                    .map(a -> a.getPlan().strategy().recipientLimit())
+                    .map(a -> a.effectivePlan().strategy().recipientLimit())
                     .orElse(0);
             return new RecipientPreviewResponse(counts.total(), counts.fresh(), usedThisPeriod.size(), limit);
         } catch (SQLException e) {
