@@ -1,5 +1,6 @@
 package com.broadcastmail.api.audience;
 
+import com.broadcastmail.api.audience.dto.AudienceListResponse;
 import com.broadcastmail.api.campaign.filter.CampaignFilterValidator;
 import com.broadcastmail.api.support.CampaignTestFixtures;
 import com.broadcastmail.common.account.Account;
@@ -11,6 +12,7 @@ import com.broadcastmail.common.connection.Connection;
 import com.broadcastmail.common.connection.ConnectionRepository;
 import com.broadcastmail.common.filterablecolumn.FilterableColumn;
 import com.broadcastmail.common.filterablecolumn.FilterableColumnRepository;
+import com.broadcastmail.common.suppressions.Suppression;
 import com.broadcastmail.common.suppressions.SuppressionsRepository;
 import org.hibernate.query.SortDirection;
 import org.junit.jupiter.api.Test;
@@ -21,9 +23,11 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -83,6 +87,28 @@ class AudienceServiceTest {
 
         // Then
         verify(tenantAudienceGateway).queryAudience(any(), contains("WHERE linked.\"created_at\" >"), anyList(), anyList(), eq(50));
+    }
+
+    @Test
+    void shouldMarkRecipientSuppressedRegardlessOfEmailCase() throws Exception {
+        // Given
+        UUID accountId = UUID.randomUUID();
+        Account account = CampaignTestFixtures.account().id(accountId).build();
+        Connection connection = CampaignTestFixtures.connection(accountId).id(UUID.randomUUID()).emailColumn(null).build();
+        when(connectionRepository.findByAccountId(accountId)).thenReturn(Optional.of(connection));
+        when(tenantAudienceGateway.queryAudience(any(), anyString(), anyList(), anyList(), anyInt()))
+                .thenReturn(new TenantAudienceGateway.AudienceQueryResult(1, List.of(
+                        new AudienceListResponse.AudienceRecipient(UUID.randomUUID(), "Foo@Example.com", Map.of(), false))));
+        when(suppressionsRepository.findByAccountIdAndEmailIn(accountId, List.of("foo@example.com")))
+                .thenReturn(List.of(Suppression.builder().accountId(accountId).email("foo@example.com").reason("BOUNCE").build()));
+
+        // When
+        AudienceListResponse response = audienceService.list(account, Optional.empty(), 50, List.of(), null, "created_at", SortDirection.DESCENDING);
+
+        // Then
+        assertThat(response.recipients()).hasSize(1);
+        assertThat(response.recipients().getFirst().suspended()).isTrue();
+        assertThat(response.recipients().getFirst().email()).isEqualTo("Foo@Example.com");
     }
 
     private FilterableColumn column(String name, FilterSource source) {

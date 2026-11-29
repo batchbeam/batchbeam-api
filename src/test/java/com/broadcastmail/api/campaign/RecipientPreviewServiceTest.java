@@ -222,7 +222,7 @@ class RecipientPreviewServiceTest {
 
         recipientPreviewService.preview(accountId, campaignId);
 
-        verify(tenantAudienceGateway).count(any(), contains("auth.\"email\" <> ALL(?)"),
+        verify(tenantAudienceGateway).count(any(), contains("lower(auth.\"email\") <> ALL(?)"),
                 argThat(params -> hasArray(params, "suppressed@example.com")));
     }
 

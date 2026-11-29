@@ -63,10 +63,10 @@ class SuppressionServiceTest extends IntegrationTest {
         // When
         suppressionService.unsubscribe(new UnsubscribeClaims(recipient.getId(), account.getId(), "Jane.Doe@Example.com"));
 
-        // Then — stored exactly as the recipient had it, so future resolution matches it
+        // Then — stored lowercase, so resolution matches it in any case
         assertThat(suppressionsRepository.findByAccountId(account.getId()))
                 .extracting(Suppression::getEmail, Suppression::getReason)
-                .containsExactly(org.assertj.core.groups.Tuple.tuple("Jane.Doe@Example.com", "UNSUBSCRIBE"));
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("jane.doe@example.com", "UNSUBSCRIBE"));
     }
 
     @Test

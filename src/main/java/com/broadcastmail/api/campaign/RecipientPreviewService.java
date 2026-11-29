@@ -36,6 +36,7 @@ import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -152,7 +153,7 @@ public class RecipientPreviewService {
         }
         Set<String> excludedEmails = excludedEmails(accountId, selection.excludedCampaignId());
         if (!excludedEmails.isEmpty()) {
-            conditions.add(source.emailExpr() + " <> ALL(?)");
+            conditions.add("lower(" + source.emailExpr() + ") <> ALL(?)");
             params.add(excludedEmails.toArray(String[]::new));
         }
 
@@ -173,7 +174,9 @@ public class RecipientPreviewService {
                 .map(Suppression::getEmail)
                 .forEach(excluded::add);
         if (excludedCampaignId != null) {
-            excluded.addAll(recipientRepository.findDistinctEmailsByCampaignId(excludedCampaignId));
+            recipientRepository.findDistinctEmailsByCampaignId(excludedCampaignId).stream()
+                    .map(email -> email.toLowerCase(Locale.ROOT))
+                    .forEach(excluded::add);
         }
         return excluded;
     }
