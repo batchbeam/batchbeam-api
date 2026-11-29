@@ -1,6 +1,7 @@
 package com.broadcastmail.api;
 
 import com.broadcastmail.api.security.SessionAuthFilter;
+import jakarta.servlet.DispatcherType;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -20,7 +21,9 @@ public class TestSecurityConfig {
 
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
+                        .anyRequest().authenticated())
                 .addFilterBefore(
                         sessionAuthFilter,
                         UsernamePasswordAuthenticationFilter.class);

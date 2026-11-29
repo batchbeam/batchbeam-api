@@ -51,6 +51,21 @@ jobs:
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
+      - name: Wait for deployment
+        run: |
+          for i in $(seq 30); do
+            s=$(railway deployment list --service api --json | jq -r '.[0].status')
+            echo "$s"
+            case $s in
+              SUCCESS) exit 0 ;;
+              FAILED|CRASHED|REMOVED|SKIPPED) exit 1 ;;
+            esac
+            sleep 10
+          done
+          exit 1
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
       - name: Disable maintenance mode
         if: always()
         run: |
@@ -83,6 +98,21 @@ jobs:
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
+      - name: Wait for deployment
+        run: |
+          for i in $(seq 30); do
+            s=$(railway deployment list --service api --json | jq -r '.[0].status')
+            echo "$s"
+            case $s in
+              SUCCESS) exit 0 ;;
+              FAILED|CRASHED|REMOVED|SKIPPED) exit 1 ;;
+            esac
+            sleep 10
+          done
+          exit 1
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
       - name: Disable maintenance mode
         if: always()
         run: |
@@ -90,3 +120,13 @@ jobs:
             -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"items": [{"operation": "update", "key": "isInMaintenanceMode", "value": false}]}'
+
+  smoke-dev:
+    needs: deploy-dev
+    uses: broadcastmail/broadcastmail-e2e/.github/workflows/smoke.yml@main
+    secrets: inherit
+
+  smoke-prod:
+    needs: deploy-prod
+    uses: broadcastmail/broadcastmail-e2e/.github/workflows/smoke.yml@main
+    secrets: inherit

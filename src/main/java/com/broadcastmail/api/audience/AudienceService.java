@@ -24,6 +24,8 @@ import org.springframework.stereotype.Service;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -94,13 +96,17 @@ public class AudienceService {
     private List<AudienceListResponse.AudienceRecipient> markSuppressed(
             UUID accountId, List<AudienceListResponse.AudienceRecipient> recipients) {
         if (recipients.isEmpty()) return recipients;
-        List<String> emails = recipients.stream().map(AudienceListResponse.AudienceRecipient::email).toList();
+        List<String> emails = recipients.stream().map(r -> lowerCase(r.email())).filter(Objects::nonNull).toList();
         List<String> suppressed = suppressionsRepository.findByAccountIdAndEmailIn(accountId, emails).stream().map(Suppression::getEmail).toList();
         if (suppressed.isEmpty()) return recipients;
         return recipients.stream()
                 .map(r -> new AudienceListResponse.AudienceRecipient(
-                        r.id(), r.email(), r.attributes(), suppressed.contains(r.email())))
+                        r.id(), r.email(), r.attributes(), suppressed.contains(lowerCase(r.email()))))
                 .toList();
+    }
+
+    private static String lowerCase(String email) {
+        return email == null ? null : email.toLowerCase(Locale.ROOT);
     }
 
 }
