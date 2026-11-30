@@ -1,17 +1,17 @@
-# broadcastmail-api
+# batchbeam-api
 
-Spring Boot 4.1 HTTP API for BroadcastMail — handles authentication, campaign management, onboarding, billing, and audience preview.
+Spring Boot 4.2 HTTP API for BatchBeam — handles authentication, campaign management, onboarding, billing, and audience preview.
 
 ## Overview
 
 The API is the primary backend service. It serves the Next.js frontend, enforces plan limits, integrates with Stripe for billing, and connects to users' Supabase databases for audience resolution.
 
-See [ARCHITECTURE.md](../ARCHITECTURE.md) for how this service fits into the full system.
+See [ARCHITECTURE.md](https://github.com/batchbeam/.github/blob/main/ARCHITECTURE.md) for how this service fits into the full system.
 
 ## Stack
 
-- Java 25 · Spring Boot 4.1
-- PostgreSQL (via broadcastmail-common)
+- Java 25 · Spring Boot 4.2
+- PostgreSQL (via batchbeam-common)
 - Stripe SDK
 - springdoc-openapi
 
