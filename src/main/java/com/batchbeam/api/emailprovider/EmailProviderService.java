@@ -117,7 +117,7 @@ public class EmailProviderService {
                 decryptedApiKey,
                 session.getResendDetails().fromAddress(),
                 recipient,
-                "Test email from BroadcastMail",
+                "Test email from Batchbeam",
                 "<p>Your Resend integration is working correctly.</p>");
     }
 }
