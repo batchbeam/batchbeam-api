@@ -107,8 +107,8 @@ class CookieServiceTest {
     void sessionAndOnboardingCookiesShouldShareParentDomainWhenConfigured() {
         // Given
         CookieService shared = new CookieService(new AppProperties("test-secret", new AppProperties.Frontend(
-                List.of("https://dev.broadcastmail.dev"), "/api/v1/oauth/supabase/callback",
-                "https://dev.broadcastmail.dev", ".broadcastmail.dev")));
+                List.of("https://dev.batchbeam.com"), "/api/v1/oauth/supabase/callback",
+                "https://dev.batchbeam.com", ".batchbeam.com")));
         ReflectionTestUtils.setField(shared, "activeProfile", "prod");
 
         // When
@@ -119,7 +119,7 @@ class CookieServiceTest {
                 shared.clearOnboardingCookie());
 
         // Then
-        assertThat(cookies).extracting(ResponseCookie::getDomain).containsOnly(".broadcastmail.dev");
+        assertThat(cookies).extracting(ResponseCookie::getDomain).containsOnly(".batchbeam.com");
     }
 
     @Test
@@ -139,8 +139,8 @@ class CookieServiceTest {
     void pkceCookiesShouldStayHostOnlyEvenWhenDomainIsConfigured() {
         // Given
         CookieService shared = new CookieService(new AppProperties("test-secret", new AppProperties.Frontend(
-                List.of("https://dev.broadcastmail.dev"), "/api/v1/oauth/supabase/callback",
-                "https://dev.broadcastmail.dev", ".broadcastmail.dev")));
+                List.of("https://dev.batchbeam.com"), "/api/v1/oauth/supabase/callback",
+                "https://dev.batchbeam.com", ".batchbeam.com")));
         ReflectionTestUtils.setField(shared, "activeProfile", "prod");
 
         // When

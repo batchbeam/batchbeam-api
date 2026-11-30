@@ -1,4 +1,4 @@
-# Developing broadcastmail-api
+# Developing batchbeam-api
 
 ## Prerequisites
 
@@ -6,6 +6,17 @@
 - Maven 3.9+
 - Docker (for Testcontainers)
 - A Railway PostgreSQL instance or local PostgreSQL
+
+## GitHub Packages token
+
+`batchbeam-common` is published to GitHub Packages, which needs a token even for public packages. Create a classic
+personal access token with the `read:packages` scope (GitHub → Settings → Developer settings → Personal access
+tokens), then build with the repo's `settings.xml`:
+
+```bash
+export GITHUB_TOKEN=<your token>
+./mvnw -s settings.xml verify
+```
 
 ## Environment variables
 

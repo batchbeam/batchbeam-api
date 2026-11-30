@@ -21,7 +21,7 @@ import static com.batchbeam.api.support.CampaignTestFixtures.TEST_SESSION_TOKEN;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Runs the real authenticated filter chain (no TestSecurityConfig) to cover cross-origin CSRF for cookie-authenticated calls. */
-@SpringBootTest(properties = "app.frontend.cookie-domain=.broadcastmail.test")
+@SpringBootTest(properties = "app.frontend.cookie-domain=.batchbeam.test")
 @AutoConfigureMockMvc
 @Import(TestContainersConfiguration.class)
 class CsrfIntegrationTest extends IntegrationTest {
@@ -56,7 +56,7 @@ class CsrfIntegrationTest extends IntegrationTest {
         // Then
         Cookie xsrf = response.getResponse().getCookie("XSRF-TOKEN");
         assertThat(xsrf).isNotNull();
-        assertThat(xsrf.getDomain()).isEqualTo(".broadcastmail.test");
+        assertThat(xsrf.getDomain()).isEqualTo(".batchbeam.test");
         assertThat(xsrf.isHttpOnly()).isFalse();
     }
 
