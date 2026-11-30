@@ -50,7 +50,7 @@ public sealed interface SchemaIntrospectionResult
 
     /**
      * No table with a FK to {@code auth.users.id} was found. There is
-     * currently no way to pick a table manually — see docs/ONBOARDING.md.
+     * currently no way to pick a table manually — see ONBOARDING.md in batchbeam/.github.
      */
     record NotDetected() implements SchemaIntrospectionResult {
     }

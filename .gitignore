@@ -40,3 +40,5 @@ application-secrets.yml
 .supabase/
 settings.local.json
 
+
+.mcp.json

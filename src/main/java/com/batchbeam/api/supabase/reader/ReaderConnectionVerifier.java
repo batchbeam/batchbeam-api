@@ -25,7 +25,7 @@ public class ReaderConnectionVerifier {
     private final long[] backoffMs;
 
     public ReaderConnectionVerifier(
-            @Value("${broadcastmail.reader.verify-backoff-ms:500,1000,2000,4000,8000}") long[] backoffMs) {
+            @Value("${batchbeam.reader.verify-backoff-ms:500,1000,2000,4000,8000}") long[] backoffMs) {
         this.backoffMs = backoffMs;
     }
 
