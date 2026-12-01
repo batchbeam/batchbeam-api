@@ -29,7 +29,7 @@ public class BillingService {
     public String createCheckoutSession(UUID accountId, boolean yearly, String redirectOrigin) throws StripeException {
         String priceId = yearly ? stripeProperties.yearlyPriceId() : stripeProperties.monthlyPriceId();
 
-        SessionCreateParams params =
+        SessionCreateParams.Builder builder =
                 SessionCreateParams.builder()
                         .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
                         .setSuccessUrl(redirectOrigin + "/billing/success")
@@ -39,19 +39,25 @@ public class BillingService {
                         .addLineItem(SessionCreateParams.LineItem.builder()
                                 .setPrice(priceId)
                                 .setQuantity(1L)
-                                .build())
-                        .build();
+                                .build());
 
-        return Session.create(params).getUrl();
+        if (stripeProperties.managedPaymentsEnabled()) {
+            builder.setManagedPayments(SessionCreateParams.ManagedPayments.builder()
+                    .setEnabled(true)
+                    .build());
+        }
+
+        return Session.create(builder.build()).getUrl();
     }
 
     public String createPortalSession(String stripeCustomerId, String redirectOrigin) throws StripeException {
-        SessionCreateParams params = SessionCreateParams.builder()
-                .setCustomer(stripeCustomerId)
-                .setReturnUrl(redirectOrigin + "/billing?from=portal")
-                .build();
+        com.stripe.param.billingportal.SessionCreateParams params =
+                com.stripe.param.billingportal.SessionCreateParams.builder()
+                        .setCustomer(stripeCustomerId)
+                        .setReturnUrl(redirectOrigin + "/billing?from=portal")
+                        .build();
 
-        return Session.create(params).getUrl();
+        return com.stripe.model.billingportal.Session.create(params).getUrl();
     }
 
     public void cancelSubscriptionsForCustomer(String stripeCustomerId) {
