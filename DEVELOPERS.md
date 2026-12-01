@@ -39,6 +39,7 @@ SUPABASE_CLIENT_SECRET=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 STRIPE_PRO_PRICE_ID=
+STRIPE_MANAGED_PAYMENTS_ENABLED=false  # true once Managed Payments is enabled in the Stripe dashboard
 
 # Frontend
 APP_FRONTEND_URL=http://localhost:3000

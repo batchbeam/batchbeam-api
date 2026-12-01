@@ -63,6 +63,7 @@ stripe:
   webhook-secret: ${STRIPE_WEBHOOK_SECRET}
   monthly-price-id: ${STRIPE_MONTHLY_PRICE_ID}
   yearly-price-id: ${STRIPE_YEARLY_PRICE_ID}
+  managed-payments-enabled: ${STRIPE_MANAGED_PAYMENTS_ENABLED:false}
 
 sentry:
   dsn: ${SENTRY_DSN:}
