@@ -31,7 +31,7 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
-		<sentry.version>8.67.0</sentry.version>
+		<sentry.version>8.68.0</sentry.version>
 	</properties>
 	<repositories>
 		<repository>
@@ -222,7 +222,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
+                <version>3.7.0</version>
                 <configuration>
                     <argLine>-XX:+EnableDynamicAgentLoading</argLine>
                 </configuration>
@@ -231,7 +231,7 @@
             <plugin>
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
-                <version>13.13.0</version>
+                <version>13.14.0</version>
                 <configuration>
                     <!--suppress UnresolvedMavenProperty -->
                     <url>jdbc:postgresql://${env.PGHOST}:${env.PGPORT}/${env.PGDATABASE}</url>
